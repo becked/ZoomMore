@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<ModInfo xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <displayName>Zoom More</displayName>
+  <description>Increases the camera zoom in and out limits for a wider range of view.</description>
+  <modpicture>logo-512.png</modpicture>
+  <author>Jeff</author>
+  <modversion>0.1.0</modversion>
+  <tags>Gameplay</tags>
+  <singlePlayer>true</singlePlayer>
+  <multiplayer>true</multiplayer>
+  <scenario>false</scenario>
+  <scenarioToggle>false</scenarioToggle>
+  <blocksMods>false</blocksMods>
+  <modDependencies />
+  <modIncompatibilities />
+  <modWhitelist />
+  <gameContentRequired>NONE</gameContentRequired>
+</ModInfo>
