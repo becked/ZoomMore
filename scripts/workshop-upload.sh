@@ -23,6 +23,11 @@ else
     exit 1
 fi
 
+if [ -z "$OLDWORLD_PATH" ]; then
+    echo "Error: OLDWORLD_PATH not set in .env"
+    exit 1
+fi
+
 # Parse flags
 DRY_RUN=false
 if [ "${1:-}" = "--dry-run" ]; then
@@ -32,6 +37,10 @@ fi
 
 # Validate mod content
 "$SCRIPT_DIR/validate.sh" || exit 1
+
+echo ""
+echo "=== Building C# mod ==="
+dotnet build "$PROJECT_DIR/ZoomMore.csproj" -c Release -p:OldWorldPath="$OLDWORLD_PATH"
 
 # Read version from ModInfo.xml (single source of truth)
 VERSION=$(sed -n 's/.*<modversion>\([^<]*\)<\/modversion>.*/\1/p' ModInfo.xml)
@@ -72,6 +81,8 @@ mkdir -p workshop_content
 cp ModInfo.xml workshop_content/
 [ -f logo-512.png ] && cp logo-512.png workshop_content/
 cp -r Infos workshop_content/
+cp "$PROJECT_DIR/bin/ZoomMore.dll" workshop_content/
+cp "$PROJECT_DIR/bin/0Harmony.dll" workshop_content/
 
 echo "Content staged:"
 ls -la workshop_content/

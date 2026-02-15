@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <ModInfo xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <displayName>Zoom More</displayName>
-  <description>Increases the camera zoom in and out limits for a wider range of view.</description>
+  <description>Extends the camera zoom range — zoom in closer for detail and zoom out farther for a strategic overview.</description>
   <modpicture>logo-512.png</modpicture>
   <author>Jeff</author>
   <modversion>0.1.0</modversion>

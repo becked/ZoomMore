@@ -33,6 +33,11 @@ if [ -z "$MODIO_GAME_ID" ]; then
     exit 1
 fi
 
+if [ -z "$OLDWORLD_PATH" ]; then
+    echo "Error: OLDWORLD_PATH not set in .env"
+    exit 1
+fi
+
 # Parse flags
 DRY_RUN=false
 if [ "${1:-}" = "--dry-run" ]; then
@@ -42,6 +47,10 @@ fi
 
 # Validate mod content
 "$SCRIPT_DIR/validate.sh" || exit 1
+
+echo ""
+echo "=== Building C# mod ==="
+dotnet build "$PROJECT_DIR/ZoomMore.csproj" -c Release -p:OldWorldPath="$OLDWORLD_PATH"
 
 # Read version from ModInfo.xml (single source of truth)
 VERSION=$(sed -n 's/.*<modversion>\([^<]*\)<\/modversion>.*/\1/p' ModInfo.xml)
@@ -102,14 +111,14 @@ if [ -z "$MODIO_MOD_ID" ]; then
         "https://api.mod.io/v1/games/$MODIO_GAME_ID/mods"
         -H "Authorization: Bearer $MODIO_ACCESS_TOKEN"
         -H "Accept: application/json"
-        -F "name=$MOD_NAME"
-        -F "summary=$MOD_SUMMARY"
+        --form-string "name=$MOD_NAME"
+        --form-string "summary=$MOD_SUMMARY"
     )
     if [ -f "logo-512.png" ]; then
         CURL_CREATE_ARGS+=(-F "logo=@logo-512.png")
     fi
     if [ -n "$DESCRIPTION" ]; then
-        CURL_CREATE_ARGS+=(-F "description=$DESCRIPTION")
+        CURL_CREATE_ARGS+=(--form-string "description=$DESCRIPTION")
     fi
 
     RESPONSE=$(curl -sS -w "\n%{http_code}" "${CURL_CREATE_ARGS[@]}")
@@ -189,6 +198,8 @@ mkdir -p modio_content
 cp ModInfo.xml modio_content/
 [ -f logo-512.png ] && cp logo-512.png modio_content/
 cp -r Infos modio_content/
+cp "$PROJECT_DIR/bin/ZoomMore.dll" modio_content/
+cp "$PROJECT_DIR/bin/0Harmony.dll" modio_content/
 
 cd modio_content
 zip -r ../modio_upload.zip .
