@@ -18,6 +18,15 @@ namespace ZoomMore
         private const float MaxZoomDistance = 500f;
         private const float CityMinZoomDistance = 15f;
 
+        // Vanilla zoomMouseWheelSpeed = 0.1 (10% of range per scroll tick).
+        // Reduced to ~1/3 of vanilla to give fine-grained control over the wider range.
+        private const float ZoomMouseWheelSpeed = 0.025f;
+
+        // Default zoom position (normalized 0-1, vanilla scene default = 0.5).
+        // 0.55 gives distance ~Lerp(15, 500, 0.3025) ≈ 162, a comfortable
+        // starting view slightly zoomed in from the physical midpoint.
+        private const float DefaultTargetZoom = 0.4f;
+
         // Far clip plane must exceed max camera distance to prevent terrain clipping.
         private const float FarClipPlane = 800f;
 
@@ -72,6 +81,7 @@ namespace ZoomMore
 
             Debug.Log($"[ZoomMore] Patched GameCamera.Start -> " +
                       $"zoom [{MinZoomDistance}, {MaxZoomDistance}], " +
+                      $"wheelSpeed={ZoomMouseWheelSpeed}, defaultZoom={DefaultTargetZoom}, " +
                       $"farClip={FarClipPlane}");
         }
 
@@ -93,6 +103,15 @@ namespace ZoomMore
 
                 // Fix private field that Start() already copied from the old minZoomDistance
                 t.Field("currentMinZoomDistance").SetValue(MinZoomDistance);
+
+                // Reduce scroll wheel zoom speed to compensate for wider range
+                t.Field("zoomMouseWheelSpeed").SetValue(ZoomMouseWheelSpeed);
+
+                // Set starting zoom to the physical midpoint of the range.
+                // Start() already ran CurrentZoom = targetZoom with the scene default (0.5),
+                // so we must update both the target and the backing field.
+                t.Field("targetZoom").SetValue(DefaultTargetZoom);
+                t.Field("currentZoom").SetValue(DefaultTargetZoom);
 
                 // Extend far clip plane to prevent terrain clipping at max zoom-out
                 Camera cam = t.Field("cameraComponent").GetValue<Camera>();
